@@ -12,7 +12,7 @@ interface Message {
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [apiKey, setApiKey] = useState("sk-b380bdf5be5a4c9793019641cda8cee1");
+  const [apiKey, setApiKey] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -76,6 +76,10 @@ export default function Home() {
     }
   };
 
+  const handleStop = () => {
+    abortRef.current?.abort();
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-gray-100">
       <header className="p-4 bg-white shadow flex items-center justify-between">
@@ -86,7 +90,18 @@ export default function Home() {
       <main className="flex-1 flex flex-col max-w-2xl mx-auto w-full">
         <ChatHistory messages={messages} />
         {error && <div className="text-red-600 p-2 text-sm">{error}</div>}
-        <ChatInput onSend={handleSend} disabled={loading || !apiKey} />
+        <div className="flex gap-2 items-center">
+          <ChatInput onSend={handleSend} disabled={loading || !apiKey} loading={loading} onStop={handleStop} />
+          {loading && (
+            <button
+              onClick={handleStop}
+              className="px-3 py-2 bg-red-500 text-white rounded disabled:opacity-50"
+              disabled={!loading}
+            >
+              Stop
+            </button>
+          )}
+        </div>
       </main>
     </div>
   );

@@ -3,9 +3,11 @@ import React, { useState } from 'react';
 interface ChatInputProps {
   onSend: (message: string) => void;
   disabled?: boolean;
+  loading?: boolean;
+  onStop?: () => void;
 }
 
-export function ChatInput({ onSend, disabled }: ChatInputProps) {
+export function ChatInput({ onSend, disabled, loading, onStop }: ChatInputProps) {
   const [input, setInput] = useState('');
 
   const handleSend = (e: React.FormEvent) => {
@@ -16,7 +18,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   };
 
   return (
-    <form onSubmit={handleSend} className="flex gap-2 p-2 border-t bg-white">
+    <form onSubmit={handleSend} className="flex gap-2 p-2 border-t bg-white w-full">
       <input
         className="flex-1 px-3 py-2 border rounded focus:outline-none focus:ring"
         type="text"
@@ -30,7 +32,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
         className="px-4 py-2 bg-blue-600 text-white rounded disabled:opacity-50"
         disabled={disabled || !input.trim()}
       >
-        Send
+        {loading ? 'Sending...' : 'Send'}
       </button>
     </form>
   );
