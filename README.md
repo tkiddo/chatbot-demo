@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DeepSeek Chatbot
 
-## Getting Started
+基于 Next.js + TypeScript + Tailwind CSS 构建的 AI 聊天机器人，集成 DeepSeek API，支持 Markdown 展示、中断回答、用户信息页和 SEO 优化。
 
-First, run the development server:
+## 功能特性
+- 支持与 DeepSeek API 对话，流式输出
+- 支持 Markdown 格式消息渲染
+- 支持中断 AI 回答
+- 支持输入 DeepSeek API Key
+- 用户信息展示页（/user）
+- SEO 优化（metadata、robots.txt、sitemap.xml）
+
+## 快速开始
+
+1. 安装依赖：
+
+```bash
+npm install
+```
+
+2. 启动开发服务器：
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. 打开浏览器访问 [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+4. 输入你的 DeepSeek API Key，即可开始对话。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 目录结构
 
-## Learn More
+```
+├── public/           # 静态资源、robots.txt、sitemap.xml
+├── src/
+│   ├── app/
+│   │   ├── page.tsx         # 首页（聊天界面）
+│   │   ├── user/page.tsx    # 用户信息页
+│   │   └── api/chat/route.ts# 聊天 API 路由
+│   └── components/          # 组件
+│       ├── ChatHistory.tsx
+│       ├── ChatInput.tsx
+│       └── ApiKeyInput.tsx
+├── package.json
+└── README.md
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 配置 DeepSeek API Key
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- 聊天前需在页面顶部输入你的 DeepSeek API Key。
+- 你的 Key 只在本地浏览器和 API 代理中使用，不会上传到服务器。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## SEO 说明
+- 首页 SEO 信息配置在 `src/app/page.metadata.ts`
+- robots.txt、sitemap.xml 位于 public 目录
 
-## Deploy on Vercel
+## 参考
+- [Next.js 官方文档](https://nextjs.org/docs)
+- [DeepSeek API 文档](https://platform.deepseek.com/docs)
+- [react-markdown](https://github.com/remarkjs/react-markdown)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+如需部署到 Vercel，推荐参考 [Next.js 部署文档](https://nextjs.org/docs/app/building-your-application/deploying)。
