@@ -18,21 +18,21 @@ export function ChatInput({ onSend, disabled, loading, onStop }: ChatInputProps)
   };
 
   return (
-    <form onSubmit={handleSend} className="flex gap-2 p-2 border-t bg-white w-full">
+    <form onSubmit={handleSend} className="flex gap-2 w-full bg-transparent">
       <input
-        className="flex-1 px-3 py-2 border rounded focus:outline-none focus:ring"
+        className="flex-1 px-4 py-2 rounded-xl bg-blue-50 text-blue-900 border-none focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder:text-blue-300/80 shadow"
         type="text"
         value={input}
         onChange={e => setInput(e.target.value)}
-        placeholder="Type your message..."
+        placeholder="输入你的问题..."
         disabled={disabled}
       />
       <button
         type="submit"
-        className="px-4 py-2 bg-blue-600 text-white rounded disabled:opacity-50"
+        className="px-5 py-2 bg-gradient-to-r from-blue-500 to-cyan-400 text-white rounded-full font-semibold shadow-lg disabled:opacity-50 hover:from-blue-400 hover:to-cyan-300 transition-all"
         disabled={disabled || !input.trim()}
       >
-        {loading ? 'Sending...' : 'Send'}
+        {loading ? '发送中...' : '发送'}
       </button>
     </form>
   );

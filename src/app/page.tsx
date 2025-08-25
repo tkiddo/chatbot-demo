@@ -92,23 +92,27 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+  <div className="flex min-h-screen bg-white">
       <ConversationList />
       <div className="flex-1 flex flex-col">
-        <header className="p-4 bg-white shadow flex items-center justify-between">
-          <h1 className="text-xl font-bold">DeepSeek Chatbot</h1>
-          <a href="https://github.com/vercel/ai-chatbot" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline text-sm">Inspired by vercel/ai-chatbot</a>
+        <header className="p-4 bg-gradient-to-r from-blue-500 to-cyan-400 shadow-lg flex items-center justify-between border-b border-blue-100">
+          <h1 className="text-2xl font-extrabold tracking-widest text-blue-800 drop-shadow">DeepSeek Chatbot</h1>
+          <a href="https://github.com/vercel/ai-chatbot" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline text-sm hover:text-blue-400 transition-all">Inspired by vercel/ai-chatbot</a>
         </header>
-        <ApiKeyInput apiKey={apiKey} setApiKey={setApiKey} />
-        <main className="flex-1 flex flex-col max-w-2xl mx-auto w-full">
-          <ChatHistory messages={messages} />
-          {error && <div className="text-red-600 p-2 text-sm">{error}</div>}
-          <div className="flex gap-2 items-center">
+        <div className="px-4 pt-4">
+          <ApiKeyInput apiKey={apiKey} setApiKey={setApiKey} />
+        </div>
+        <main className="flex-1 flex flex-col max-w-2xl mx-auto w-full mt-2 rounded-2xl bg-white shadow-2xl border border-blue-100 overflow-hidden">
+          <div className="flex-1 overflow-y-auto px-4 pt-4 pb-2">
+            <ChatHistory messages={messages} />
+            {error && <div className="text-blue-500 p-2 text-sm font-semibold">{error}</div>}
+          </div>
+          <div className="flex gap-2 items-center px-4 pb-4">
             <ChatInput onSend={handleSend} disabled={loading || !apiKey} loading={loading} onStop={handleStop} />
             {loading && (
               <button
                 onClick={handleStop}
-                className="px-3 py-2 bg-red-500 text-white rounded disabled:opacity-50"
+                className="px-3 py-2 bg-gradient-to-r from-blue-500 to-cyan-400 text-white rounded-full shadow-lg disabled:opacity-50"
                 disabled={!loading}
               >
                 Stop
