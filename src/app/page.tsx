@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef } from "react";
+import { useRef } from "react";
+import { useChatStore } from "../store/useChatStore";
 import { ChatHistory } from "../components/ChatHistory";
 import { ChatInput } from "../components/ChatInput";
 import { ApiKeyInput } from "../components/ApiKeyInput";
@@ -10,15 +11,20 @@ interface Message {
 }
 
 export default function Home() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [apiKey, setApiKey] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const messages = useChatStore((s) => s.messages);
+  const setMessages = useChatStore((s) => s.setMessages);
+  const addMessage = useChatStore((s) => s.addMessage);
+  const apiKey = useChatStore((s) => s.apiKey);
+  const setApiKey = useChatStore((s) => s.setApiKey);
+  const loading = useChatStore((s) => s.loading);
+  const setLoading = useChatStore((s) => s.setLoading);
+  const error = useChatStore((s) => s.error);
+  const setError = useChatStore((s) => s.setError);
   const abortRef = useRef<AbortController | null>(null);
 
   const handleSend = async (content: string) => {
     setError(null);
-    const newMessages: Message[] = [...messages, { role: "user", content }];
+    const newMessages: Message[] = [...useChatStore.getState().messages, { role: "user", content }];
     setMessages(newMessages);
     setLoading(true);
     let assistantMsg = "";
@@ -54,14 +60,15 @@ export default function Home() {
                 const delta = json.choices?.[0]?.delta?.content || "";
                 if (delta) {
                   assistantMsg += delta;
-                  setMessages((msgs) => {
+                  setMessages((msgs => {
+                    // 始终基于最新消息队列
                     const last = msgs[msgs.length - 1];
                     if (last?.role === "assistant") {
                       return [...msgs.slice(0, -1), { ...last, content: last.content + delta }];
                     } else {
                       return [...msgs, { role: "assistant", content: delta }];
                     }
-                  });
+                  })(useChatStore.getState().messages));
                 }
               } catch {}
             }
