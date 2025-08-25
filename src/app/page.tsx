@@ -1,9 +1,11 @@
 "use client";
 import { useRef } from "react";
+import { useConversationStore } from "../store/useConversationStore";
 import { useChatStore } from "../store/useChatStore";
 import { ChatHistory } from "../components/ChatHistory";
 import { ChatInput } from "../components/ChatInput";
 import { ApiKeyInput } from "../components/ApiKeyInput";
+import { ConversationList } from "../components/ConversationList";
 
 interface Message {
   role: "user" | "assistant";
@@ -11,22 +13,26 @@ interface Message {
 }
 
 export default function Home() {
-  const messages = useChatStore((s) => s.messages);
-  const setMessages = useChatStore((s) => s.setMessages);
-  const addMessage = useChatStore((s) => s.addMessage);
+  const currentId = useConversationStore((s) => s.currentId);
+  const conversations = useConversationStore((s) => s.conversations);
+  const setConvMessages = useConversationStore((s) => s.setMessages);
+  const currentConv = conversations.find((c) => c.id === currentId);
+  const messages = currentConv?.messages || [];
   const apiKey = useChatStore((s) => s.apiKey);
   const setApiKey = useChatStore((s) => s.setApiKey);
-  const loading = useChatStore((s) => s.loading);
-  const setLoading = useChatStore((s) => s.setLoading);
-  const error = useChatStore((s) => s.error);
-  const setError = useChatStore((s) => s.setError);
+  const loading = currentConv?.loading || false;
+  const error = currentConv?.error || null;
+  const setLoading = useConversationStore((s) => s.setLoading);
+  const setError = useConversationStore((s) => s.setError);
   const abortRef = useRef<AbortController | null>(null);
 
   const handleSend = async (content: string) => {
-    setError(null);
-    const newMessages: Message[] = [...useChatStore.getState().messages, { role: "user", content }];
-    setMessages(newMessages);
-    setLoading(true);
+    const convId = useConversationStore.getState().currentId!;
+    setError(convId, null);
+    const prevMessages = useConversationStore.getState().conversations.find(c => c.id === convId)?.messages || [];
+    const newMessages: Message[] = [...prevMessages, { role: "user", content }];
+    setConvMessages(convId, newMessages);
+    setLoading(convId, true);
     let assistantMsg = "";
     try {
       abortRef.current?.abort();
@@ -60,15 +66,14 @@ export default function Home() {
                 const delta = json.choices?.[0]?.delta?.content || "";
                 if (delta) {
                   assistantMsg += delta;
-                  setMessages((msgs => {
-                    // 始终基于最新消息队列
+                  setConvMessages(convId, (msgs => {
                     const last = msgs[msgs.length - 1];
                     if (last?.role === "assistant") {
                       return [...msgs.slice(0, -1), { ...last, content: last.content + delta }];
                     } else {
                       return [...msgs, { role: "assistant", content: delta }];
                     }
-                  })(useChatStore.getState().messages));
+                  })(useConversationStore.getState().conversations.find(c => c.id === convId)?.messages || []));
                 }
               } catch {}
             }
@@ -76,9 +81,9 @@ export default function Home() {
         }
       }
     } catch (err: any) {
-      setError(err.message || "Unknown error");
+      setError(convId, err.message || "Unknown error");
     } finally {
-      setLoading(false);
+      setLoading(convId, false);
     }
   };
 
@@ -87,28 +92,31 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-100">
-      <header className="p-4 bg-white shadow flex items-center justify-between">
-        <h1 className="text-xl font-bold">DeepSeek Chatbot</h1>
-        <a href="https://github.com/vercel/ai-chatbot" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline text-sm">Inspired by vercel/ai-chatbot</a>
-      </header>
-      <ApiKeyInput apiKey={apiKey} setApiKey={setApiKey} />
-      <main className="flex-1 flex flex-col max-w-2xl mx-auto w-full">
-        <ChatHistory messages={messages} />
-        {error && <div className="text-red-600 p-2 text-sm">{error}</div>}
-        <div className="flex gap-2 items-center">
-          <ChatInput onSend={handleSend} disabled={loading || !apiKey} loading={loading} onStop={handleStop} />
-          {loading && (
-            <button
-              onClick={handleStop}
-              className="px-3 py-2 bg-red-500 text-white rounded disabled:opacity-50"
-              disabled={!loading}
-            >
-              Stop
-            </button>
-          )}
-        </div>
-      </main>
+    <div className="flex min-h-screen bg-gray-100">
+      <ConversationList />
+      <div className="flex-1 flex flex-col">
+        <header className="p-4 bg-white shadow flex items-center justify-between">
+          <h1 className="text-xl font-bold">DeepSeek Chatbot</h1>
+          <a href="https://github.com/vercel/ai-chatbot" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline text-sm">Inspired by vercel/ai-chatbot</a>
+        </header>
+        <ApiKeyInput apiKey={apiKey} setApiKey={setApiKey} />
+        <main className="flex-1 flex flex-col max-w-2xl mx-auto w-full">
+          <ChatHistory messages={messages} />
+          {error && <div className="text-red-600 p-2 text-sm">{error}</div>}
+          <div className="flex gap-2 items-center">
+            <ChatInput onSend={handleSend} disabled={loading || !apiKey} loading={loading} onStop={handleStop} />
+            {loading && (
+              <button
+                onClick={handleStop}
+                className="px-3 py-2 bg-red-500 text-white rounded disabled:opacity-50"
+                disabled={!loading}
+              >
+                Stop
+              </button>
+            )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
